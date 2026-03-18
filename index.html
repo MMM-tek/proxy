@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proxy SPA</title>
+<style>
+    /* Reset básico */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #121212;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+    }
+
+    header {
+        padding: 1rem;
+        background-color: #1f1f1f;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    input[type="text"] {
+        width: 60%;
+        padding: 0.5rem 1rem;
+        border-radius: 5px;
+        border: none;
+        outline: none;
+        font-size: 1rem;
+        background-color: #2c2c2c;
+        color: #fff;
+    }
+
+    button {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        background-color: #0af;
+        color: #121212;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    button:hover {
+        background-color: #08c;
+    }
+
+    iframe {
+        flex: 1;
+        width: 100%;
+        border: none;
+    }
+
+    @media (max-width: 600px) {
+        input[type="text"] { width: 70%; }
+        button { padding: 0.5rem; font-size: 0.9rem; }
+    }
+
+    /* Mensaje de error */
+    #error-message {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: #1f1f1f;
+        padding: 1rem 2rem;
+        border: 2px solid #0af;
+        border-radius: 10px;
+        display: none;
+        color: #0af;
+        font-size: 1.1rem;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+<header>
+    <input type="text" id="urlInput" placeholder="Escribe la URL aquí, ej: https://example.com">
+    <button id="goBtn">Ir</button>
+</header>
+
+<iframe id="proxyFrame" src=""></iframe>
+<div id="error-message">No se pudo cargar el sitio. Verifica la URL o inténtalo más tarde.</div>
+
+<script>
+    const input = document.getElementById('urlInput');
+    const button = document.getElementById('goBtn');
+    const iframe = document.getElementById('proxyFrame');
+    const errorMsg = document.getElementById('error-message');
+
+    // URL base del proxy público
+    const proxyBase = "https://api.allorigins.win/raw?url="; // alternativa pública de proxy
+
+    function navigate() {
+        let url = input.value.trim();
+        if (!url) return;
+
+        // Añadir protocolo si falta
+        if (!/^https?:\/\//i.test(url)) {
+            url = "https://" + url;
+        }
+
+        // Limpiar mensaje de error
+        errorMsg.style.display = "none";
+
+        try {
+            // Usamos encodeURIComponent para seguridad
+            iframe.src = proxyBase + encodeURIComponent(url);
+        } catch (err) {
+            console.error(err);
+            errorMsg.style.display = "block";
+        }
+    }
+
+    button.addEventListener('click', navigate);
+    input.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') navigate();
+    });
+
+    // Manejo de errores en el iframe
+    iframe.addEventListener('error', () => {
+        errorMsg.style.display = "block";
+    });
+</script>
+</body>
+</html>
